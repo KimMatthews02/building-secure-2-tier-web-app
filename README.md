@@ -1,1 +1,162 @@
 # building-secure-2-tier-web-app
+# Lab 02: Secure 2-Tier Web Application Network on Azure
+
+Build an Infrastructure as a Service (IaaS) architecture with a public web tier and a private database tier, separated by subnets and controlled with Network Security Groups (NSGs).
+
+**Skills demonstrated:** virtual network design, network segmentation, NSG rules, Linux VM deployment, SSH key authentication, jump-host access and connectivity testing.
+
+> The database VM **represents** the data tier. No database or web application software is installed in the base lab.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Admin["Administrator / Internet"]
+
+    subgraph RG["Resource group: rg-lab02-KimM (East US)"]
+        subgraph VNet["vnet-lab02: 10.0.0.0/16"]
+            subgraph Web["snet-web: 10.0.1.0/24 (public tier)"]
+                W["vm-web-01<br/>Public + private IP"]
+            end
+            subgraph DB["snet-db: 10.0.2.0/24 (private tier)"]
+                D["vm-db-01<br/>Private IP only: 10.0.2.4"]
+            end
+        end
+    end
+
+    Admin -- "SSH 22, HTTP 80" --> W
+    W -- "Allowed by NSG" --> D
+    Admin -. "No direct path (no public IP)" .-x D
+```
+
+## Prerequisites
+
+- An active Azure subscription
+- A terminal with an SSH client
+
+## Lab variables
+
+| Resource | Value |
+|---|---|
+| Resource group | `rg-lab02-KimM` |
+| Region | East US |
+| Virtual network | `vnet-lab02` (`10.0.0.0/16`) |
+| Web subnet | `snet-web` (`10.0.1.0/24`) |
+| Database subnet | `snet-db` (`10.0.2.0/24`) |
+| Web VM | `vm-web-01` |
+| Database VM | `vm-db-01` |
+| VM size | `Standard_B1s` |
+| Image | Ubuntu Server LTS |
+
+The original lab guide specifies Ubuntu 20.04 LTS, which is past standard support. Use a currently supported LTS release for new deployments.
+
+## Deployment steps
+
+### 1. Create the network
+
+1. Search for **Virtual networks** and select **Create**.
+2. Create the resource group `rg-lab02-KimM`, name the network `vnet-lab02`, and select **East US**.
+3. Set the address space to `10.0.0.0/16`.
+4. Add `snet-web` (`10.0.1.0/24`) and `snet-db` (`10.0.2.0/24`).
+5. Select **Review + create**, then **Create**.
+
+<img width="960" height="504" alt="vnet-lab2_pass" src="https://github.com/user-attachments/assets/708d09ac-7fc1-43e6-8a41-2c349027b042" />
+
+<img width="960" height="504" alt="vnet-lab2_deployment" src="https://github.com/user-attachments/assets/88dae728-a1c2-4da4-9a5f-cecbe3ca6198" />
+
+
+✅ **Check:** both subnets are listed in the virtual network.
+
+### 2. Deploy the web server
+
+1. Search for **Virtual machines** and create a VM.
+2. Set the name to `vm-web-01`, with the resource group, region, image and size above.
+3. Choose SSH public key authentication, username `azureuser`, and a new key pair named `key-lab02`.
+4. Allow inbound **HTTP (80)** and **SSH (22)**.
+5. On **Networking**, select `vnet-lab02` and `snet-web`, and create a Standard public IP.
+6. Create the VM and download the private key.
+
+✅ **Check:** the VM is running and has a public IP.
+
+**Harden SSH:** in the web VM's NSG, change the SSH rule's source from **Any** to **My IP address**.
+
+### 3. Deploy the database server
+
+1. Create a second VM named `vm-db-01` with the same resource group, region, image and size.
+2. Use the existing `key-lab02` key.
+3. On **Networking**, select `vnet-lab02` and **`snet-db`**.
+4. Set **Public IP** to **None**, then create the VM.
+
+✅ **Check:** the VM has a private IP (expected `10.0.2.4`) and no public IP.
+
+### 4. Test connectivity through the web server
+
+```bash
+chmod 400 key-lab02.pem
+ssh -i key-lab02.pem azureuser@<web-public-ip>
+```
+
+From inside `vm-web-01`:
+
+```bash
+ping -c 4 10.0.2.4
+```
+
+✅ **Check:** four replies are received.
+
+### 5. Restrict access to the database tier
+
+Open `vm-db-01` > **Networking**, select its NSG, and add these **inbound** rules:
+
+| Priority | Name | Source | Destination port | Protocol | Action |
+|---|---|---|---|---|---|
+| 100 | `Allow-Web-Subnet` | `10.0.1.0/24` | `*` | Any | Allow |
+| 4000 | `Deny-Other-VNet` | Service tag `VirtualNetwork` | `*` | Any | Deny |
+
+**Why both rules?** NSGs include a default rule, `AllowVnetInBound` (priority 65000), that permits traffic from anywhere in the virtual network. An allow rule alone does not limit access to the web subnet. The deny rule overrides that default.
+
+Allowing all ports keeps the lab simple. In production, allow only what is needed, such as TCP 3306 or 5432 from the web tier and SSH from a management source.
+
+## Validation
+
+| Test | Expected result |
+|---|---|
+| SSH to the web server's public IP | Connects |
+| Ping `10.0.2.4` from the web server | Replies received |
+| Check `vm-db-01` for a public IP | None |
+| Network Watcher **IP flow verify**: inbound to `vm-db-01` from `10.0.1.4` | Allowed |
+| Same test from `10.0.0.4` (outside the web subnet) | Denied |
+
+## Optional: SSH to the database server
+
+Use the web server as a jump host, so the private key never has to be copied onto it. Run these on your own computer:
+
+```bash
+eval "$(ssh-agent -s)"
+ssh-add key-lab02.pem
+ssh -J azureuser@<web-public-ip> azureuser@10.0.2.4
+```
+
+## Troubleshooting
+
+| Problem | Check |
+|---|---|
+| Ping fails | Both VMs are in `vnet-lab02`, the database VM is in `snet-db`, and the allow rule covers protocol **Any**. |
+| Cannot SSH directly to `vm-db-01` | Expected: it has no public IP. Use the jump host. |
+| SSH to web server times out | Your public IP may have changed. Update the SSH rule's source. |
+| `UNPROTECTED PRIVATE KEY FILE` | Run `chmod 400 key-lab02.pem`. |
+
+## Security considerations
+
+- Never commit `key-lab02.pem` to the repository.
+- Restrict management access, or use Azure Bastion instead of exposing SSH.
+- Port 80 is open, but nothing serves it until a web server is installed. Close unused ports.
+- Separate subnets alone do not isolate tiers. NSG rules enforce the boundary.
+
+## Cleanup
+
+Delete the resource group `rg-lab02-KimM` to remove the VMs, disks, public IP and network and stop charges.
+
+---
+
+*Based on a lab guide by Jhante Charles. Deployed and documented by Kim Matthews. Security hardening notes were added during documentation.*
