@@ -157,6 +157,3 @@ ssh -J azureuser@<web-public-ip> azureuser@10.0.2.4
 
 Delete the resource group `rg-lab02-KimM` to remove the VMs, disks, public IP and network and stop charges.
 
----
-
-*Based on a lab guide by Jhante Charles. Deployed and documented by Kim Matthews. Security hardening notes were added during documentation.*
