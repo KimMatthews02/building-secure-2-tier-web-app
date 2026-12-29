@@ -1,4 +1,3 @@
-# building-secure-2-tier-web-app
 # Lab 02: Secure 2-Tier Web Application Network on Azure
 
 Build an Infrastructure as a Service (IaaS) architecture with a public web tier and a private database tier, separated by subnets and controlled with Network Security Groups (NSGs).
