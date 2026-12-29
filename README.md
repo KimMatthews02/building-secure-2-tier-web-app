@@ -100,9 +100,10 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 ### 4. Test connectivity through the web server
 
 ```bash
-ssh -i "C:\Users\kimma\Downloads\key-lab02 (1).pem" azureuser@74.249.32.174
+ssh -i "$env:USERPROFILE\Downloads\key-lab02.pem" azureuser@74.249.32.174
 ```
-<img width="960" height="504" alt="lab2_commandLine" src="https://github.com/user-attachments/assets/aa1a993a-1aba-4800-9031-62e0001ee286" />
+<img width="960" height="504" alt="Lab02_fullPathP1" src="https://github.com/user-attachments/assets/2733ccc0-00ab-4c90-acff-f0117bf08b05" />
+
 
 From inside `vm-web-01`:
 
