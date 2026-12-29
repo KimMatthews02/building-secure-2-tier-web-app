@@ -129,16 +129,6 @@ Allowing all ports keeps the lab simple. In production, allow only what is neede
 | Network Watcher **IP flow verify**: inbound to `vm-db-01` from `10.0.1.4` | Allowed |
 | Same test from `10.0.0.4` (outside the web subnet) | Denied |
 
-## Optional: SSH to the database server
-
-Use the web server as a jump host, so the private key never has to be copied onto it. Run these on your own computer:
-
-```bash
-eval "$(ssh-agent -s)"
-ssh-add key-lab02.pem
-ssh -J azureuser@<web-public-ip> azureuser@10.0.2.4
-```
-
 ## Troubleshooting
 
 | Problem | Check |
