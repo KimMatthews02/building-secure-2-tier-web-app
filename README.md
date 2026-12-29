@@ -99,7 +99,7 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 ### 4. Test connectivity through the web server
 
 ```bash
-ssh -i "$env:USERPROFILE\Downloads\key-lab02.pem" azureuser@74.249.32.174
+ssh -i "$env:USERPROFILE\Downloads\key-lab02.pem" azureuser@9.234.161.78
 ```
 <img width="960" height="504" alt="Lab02_fullPathP1" src="https://github.com/user-attachments/assets/2733ccc0-00ab-4c90-acff-f0117bf08b05" />
 
