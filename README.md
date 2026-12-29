@@ -94,6 +94,8 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 ```bash
 ssh -i "C:\Users\kimma\Downloads\key-lab02 (1).pem" azureuser@74.249.32.174
 ```
+<img width="960" height="504" alt="lab2_commandLine" src="https://github.com/user-attachments/assets/aa1a993a-1aba-4800-9031-62e0001ee286" />
+
 <img width="960" height="504" alt="lab2_ssh_vm_web-01" src="https://github.com/user-attachments/assets/7d24d2ed-050c-4ce3-80fe-dd7cdf0935c1" />
 
 From inside `vm-web-01`:
