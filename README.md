@@ -91,10 +91,9 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 3. On **Networking**, select `vnet-lab02` and **`snet-db`**.
 4. Set **Public IP** to **None**, then create the VM.
 
-<img width="960" height="504" alt="lab2_database complete" src="https://github.com/user-attachments/assets/214a7aa6-d4fb-4e26-ae0a-045b21f318ea" />
-
 <img width="960" height="504" alt="lab2_deploy_database" src="https://github.com/user-attachments/assets/2a5bddac-a66f-4fc2-bc3e-01eab46f9035" />
 
+<img width="960" height="504" alt="lab2_database complete" src="https://github.com/user-attachments/assets/214a7aa6-d4fb-4e26-ae0a-045b21f318ea" />
 
 ✅ **Check:** the VM has a private IP (expected `10.0.2.4`) and no public IP.
 
