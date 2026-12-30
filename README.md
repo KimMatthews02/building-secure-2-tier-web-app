@@ -123,7 +123,8 @@ Open `vm-db-01` > **Networking**, select its NSG, and add these **inbound** rule
 | 100 | `Allow-Web-Subnet` | `10.0.1.0/24` | `*` | Any | Allow |
 | 4000 | `Deny-Other-VNet` | Service tag `VirtualNetwork` | `*` | Any | Deny |
 
-<img width="875" height="464" alt="Lab2_NSG_allow_rule " src="https://github.com/user-attachments/assets/32eee7a9-8ee5-40f9-97f3-699e17218b2e" />
+<img width="960" height="455" alt="Lab2_Allow-Web-Traffic" src="https://github.com/user-attachments/assets/9771ae3b-bdbf-4781-b8ca-456e10156b40" />
+
 
 **Why both rules?** NSGs include a default rule, `AllowVnetInBound` (priority 65000), that permits traffic from anywhere in the virtual network. An allow rule alone does not limit access to the web subnet. The deny rule overrides that default.
 
