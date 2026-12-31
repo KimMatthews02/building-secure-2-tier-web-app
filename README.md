@@ -129,8 +129,11 @@ Open `vm-db-01` > **Networking**, select its NSG, and add these **inbound** rule
 Allowing all ports keeps the lab simple. In production, allow only what is needed, such as TCP 3306 or 5432 from the web tier and SSH from a management source.
 
 ## Validation
-
+**Allowed:** traffic from the web subnet (`10.0.1.4`)
 ![IP flow verify showing web subnet access allowed](network-watcher-allow.png)
+
+**Denied:** traffic from outside the web subnet (`10.0.0.4`)
+![IP flow verify showing access denied by Deny-Other-VNet](network-watcher-deny.png)
 
 | Test | Expected result |
 |---|---|
