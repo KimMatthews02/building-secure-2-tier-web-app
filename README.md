@@ -158,8 +158,6 @@ ping -c 4 10.0.2.4
 
 ✅ **Check:** the output shows `vm-db-01` and `10.0.2.4`, and you connected without a public IP on the database VM.
 
-SSH session to `vm-db-01` through `vm-web-01` (public IP redacted).
-
 Type `exit` to return to your own computer.
 
 ### 6. Restrict access to the database tier
