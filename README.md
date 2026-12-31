@@ -100,11 +100,7 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 
 Restrict the key's permissions first:
 
-- Linux, macOS, or WSL: `chmod 400 ~/.ssh/key-lab02.pem`
-- Windows PowerShell:
-  ```powershell
-  icacls $env:USERPROFILE\.ssh\key-lab02.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"
-  ```
+- Linux-WSL: `chmod 400 ~/.ssh/key-lab02.pem`
 
 Then connect to the web server:
 
@@ -154,14 +150,6 @@ ping -c 4 10.0.2.4
    ```
 
    Type `yes` at each host fingerprint prompt.
-3. Confirm where you are:
-
-   ```bash
-   hostname
-   hostname -I
-   ```
-
-✅ **Check:** the output shows `vm-db-01` and `10.0.2.4`, and you connected without a public IP on the database VM.
 
 ![Terminal showing an SSH session to vm-db-01 through the web server jump host](images/05-jump-host-ssh.png)
 
