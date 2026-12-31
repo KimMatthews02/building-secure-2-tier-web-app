@@ -225,7 +225,7 @@ IP flow verify tells you whether the effective NSG rules would allow or deny a s
 
 ## Troubleshooting
 
-| Problem | Check |
+| Problem | Check | 
 |---|---|
 | Ping fails | Both VMs are in `vnet-lab02`, the database VM is in `snet-db`, and the allow rule covers protocol **Any**. |
 | Cannot SSH directly to `vm-db-01` | Expected: it has no public IP. Use the jump host. |
