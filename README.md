@@ -202,9 +202,12 @@ IP flow verify tells you whether the effective NSG rules would allow or deny a s
 
 ![IP flow verify showing access allowed from the web subnet by Allow-Web-Subnet](images/07-ipflow-allowed.png)
 
+
 *Traffic from `10.0.1.4` (web subnet) is allowed.*
 
 ![IP flow verify showing access denied from outside the web subnet by Deny-Other-VNet](images/07-ipflow-denied.png)
+
+<img width="3325" height="645" alt="07-ipflow-denied" src="https://github.com/user-attachments/assets/ba2cfbbb-89dd-4bed-b62d-0b2cd72f6246" />
 
 *Traffic from `10.0.0.4` (outside the web subnet) is denied by `Deny-Other-VNet`.*
 
