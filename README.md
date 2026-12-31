@@ -148,8 +148,16 @@ ping -c 4 10.0.2.4
    ```bash
    ssh vm-db-01
    ```
-
    Type `yes` at each host fingerprint prompt.
+3. Confirm where you are:
+
+   ```bash
+   hostname
+   hostname -I
+   ```
+
+✅ **Check:** the output shows `vm-db-01` and `10.0.2.4`, and you connected without a public IP on the database VM.
+   
 <img width="960" height="504" alt="Lab02_Linux_ssh_web" src="https://github.com/user-attachments/assets/ec6f9a71-907d-4c9a-8dcc-ac6c53543407" />
 
 <img width="960" height="504" alt="Lab02_ping_db-snet" src="https://github.com/user-attachments/assets/c193f3ef-9c9e-4f66-9cd1-e44c38a55009" />
