@@ -45,7 +45,7 @@ flowchart LR
 | Web VM | `vm-web-01` |
 | Database VM | `vm-db-01` |
 | VM size | `Standard_B1s` |
-| Image | Ubuntu Server LTS |
+| Image | Ubuntu Server 24.04 LTS |
 
 The original lab guide specifies Ubuntu 20.04 LTS, which is past standard support. Use a currently supported LTS release for new deployments.
 
