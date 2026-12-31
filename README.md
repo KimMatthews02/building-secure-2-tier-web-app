@@ -47,7 +47,7 @@ flowchart LR
 | VM size | `Standard_B1s` |
 | Image | Ubuntu Server 24.04 LTS |
 
-The original lab guide specifies Ubuntu 24.04 LTS, which is past standard support. Use a currently supported LTS release for new deployments.
+The original lab guide specifies Ubuntu 20.04 LTS, which is past standard support, so I used Ubuntu 24.04 LTS instead.
 
 ## Deployment steps
 
