@@ -31,7 +31,7 @@ flowchart LR
 ## Prerequisites
 
 - An active Azure subscription
-- A terminal with an SSH client
+- A terminal with an SSH client(Linux, macOS, or WSL)
 
 ## Lab variables
 
@@ -157,12 +157,8 @@ ping -c 4 10.0.2.4
    ```
 
 ✅ **Check:** the output shows `vm-db-01` and `10.0.2.4`, and you connected without a public IP on the database VM.
-   
-<img width="960" height="504" alt="Lab02_Linux_ssh_web" src="https://github.com/user-attachments/assets/ec6f9a71-907d-4c9a-8dcc-ac6c53543407" />
 
-<img width="960" height="504" alt="Lab02_ping_db-snet" src="https://github.com/user-attachments/assets/c193f3ef-9c9e-4f66-9cd1-e44c38a55009" />
-
-SSH session to `vm-db-01` through `vm-web-01` (public IP redacted).*
+SSH session to `vm-db-01` through `vm-web-01` (public IP redacted).
 
 Type `exit` to return to your own computer.
 
@@ -210,9 +206,8 @@ IP flow verify tells you whether the effective NSG rules would allow or deny a s
 ✅ **Check:** the first test is allowed and the second is denied, each by the rule shown above.
 
 <img width="3325" height="640" alt="network-watcher-allow (2)" src="https://github.com/user-attachments/assets/dc7b9d28-1d8a-4c9b-b299-19ec81fc3f33" />
-*Traffic from `10.0.1.4` (web subnet) is allowed.*
 
-![IP flow verify showing access denied from outside the web subnet by Deny-Other-VNet](images/07-ipflow-denied.png)
+*Traffic from `10.0.1.4` (web subnet) is allowed.*
 
 <img width="3325" height="645" alt="07-ipflow-denied" src="https://github.com/user-attachments/assets/ba2cfbbb-89dd-4bed-b62d-0b2cd72f6246" />
 
@@ -246,7 +241,7 @@ IP flow verify tells you whether the effective NSG rules would allow or deny a s
 - Port 80 is open, but nothing serves it until a web server is installed. Close unused ports.
 - Separate subnets alone do not isolate tiers. NSG rules enforce the boundary.
 
-## What I Learned
+## What I learned
 
 - **The default `AllowVnetInBound` rule surprised me.** Azure assumes that VMs in the same virtual network can talk to each other freely. Without an explicit deny rule, any VM in the virtual network could reach the database tier, so there was no protection against unauthorized access. Adding `Deny-Other-VNet` restricted the database VM to traffic from the web subnet only.
 - **IP flow verify confirms that the NSG rules work as intended.** It shows whether a specific connection is allowed or denied and which rule made the decision. Ping and SSH only test whether a connection works.
