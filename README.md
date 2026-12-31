@@ -100,7 +100,7 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 
 Restrict the key's permissions first:
 
-- Linux-WSL: `chmod 400 ~/.ssh/key-lab02.pem`
+- Linux, macOS, or WSL: `chmod 400 ~/.ssh/key-lab02.pem`
 
 Then connect to the web server:
 
