@@ -130,6 +130,8 @@ Allowing all ports keeps the lab simple. In production, allow only what is neede
 
 ## Validation
 
+![IP flow verify showing web subnet access allowed](images/network-watcher-allow.png)
+
 | Test | Expected result |
 |---|---|
 | SSH to the web server's public IP | Connects |
@@ -137,6 +139,7 @@ Allowing all ports keeps the lab simple. In production, allow only what is neede
 | Check `vm-db-01` for a public IP | None |
 | Network Watcher **IP flow verify**: inbound to `vm-db-01` from `10.0.1.4` | Allowed |
 | Same test from `10.0.0.4` (outside the web subnet) | Denied |
+
 
 ## Troubleshooting
 
