@@ -99,17 +99,15 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 ### 4. Test connectivity through the web server
 
 ```bash
-ssh -i "$env:USERPROFILE\Downloads\key-lab02.pem" azureuser@9.234.161.78
+ssh -i ~/.ssh/key-lab02.pem azureuser@[public-ip-of-web]
 ```
-<img width="960" height="504" alt="Lab02_fullPathP1" src="https://github.com/user-attachments/assets/2733ccc0-00ab-4c90-acff-f0117bf08b05" />
-
+<img width="960" height="504" alt="Lab02_Linux_ssh_web" src="https://github.com/user-attachments/assets/c0062769-8f2e-460d-823b-9bcce14d4e82" />
 
 From inside `vm-web-01`:
-
 ```bash
 ping -c 4 10.0.2.4
 ```
-<img width="960" height="504" alt="lab2_ping_vm_db01" src="https://github.com/user-attachments/assets/8cc1a22f-721e-4a82-85e1-1f50b51c628f" />
+<img width="960" height="504" alt="Lab02_ping_db-snet" src="https://github.com/user-attachments/assets/df855627-c587-4de0-93bb-04506e19bbb8" />
 
 
 ✅ **Check:** four replies are received.
