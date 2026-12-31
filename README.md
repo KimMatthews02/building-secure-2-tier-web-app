@@ -98,6 +98,33 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 
 ### 4. Test connectivity through the web server
 
+Connect to the database server through the jump host
+
+`vm-db-01` has no public IP, so you reach it by hopping through `vm-web-01`. Your private key stays on your computer and is never copied to the web server.
+
+1. Open (or create) `~/.ssh/config` and add:
+
+   ```text
+   Host vm-web-01
+       HostName <web-vm-public-ip>
+       User azureuser
+       IdentityFile ~/.ssh/key-lab02.pem
+
+   Host vm-db-01
+       HostName 10.0.2.4
+       User azureuser
+       IdentityFile ~/.ssh/key-lab02.pem
+       ProxyJump vm-web-01
+   ```
+
+2. Connect to the database server:
+
+   ```bash
+   ssh vm-db-01
+   ```
+
+   Type `yes` at each host fingerprint prompt.
+
 ```bash
 ssh -i ~/.ssh/key-lab02.pem azureuser@[public-ip-of-web]
 ```
