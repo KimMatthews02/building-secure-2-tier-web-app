@@ -130,7 +130,7 @@ Allowing all ports keeps the lab simple. In production, allow only what is neede
 
 ## Validation
 
-![IP flow verify showing web subnet access allowed](images/network-watcher-allow.png)
+![IP flow verify showing web subnet access allowed](network-watcher-allow.png)
 
 | Test | Expected result |
 |---|---|
