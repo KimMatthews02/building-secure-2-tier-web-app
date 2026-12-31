@@ -189,6 +189,14 @@ Allowing all ports keeps the lab simple. In production, allow only what is neede
 - Port 80 is open, but nothing serves it until a web server is installed. Close unused ports.
 - Separate subnets alone do not isolate tiers. NSG rules enforce the boundary.
 
+## What I Learned
+
+## What I learned
+
+- **The default `AllowVnetInBound` rule surprised me.** Azure assumes that VMs in the same virtual network can talk to each other freely. Without an explicit deny rule, any VM in the virtual network could reach the database tier, so there was no protection against unauthorized access. Adding `Deny-Other-VNet` restricted the database VM to traffic from the web subnet only.
+- **IP flow verify confirms that the NSG rules work as intended.** It shows whether a specific connection is allowed or denied and which rule made the decision. Ping and SSH only test whether a connection works.
+- **Next, I would add a second virtual network in the same region** and use VNet peering to test how the NSG rules behave across connected networks.
+
 ## Cleanup
 
 Delete the resource group `rg-lab02-KimM` to remove the VMs, disks, public IP and network and stop charges.
