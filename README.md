@@ -98,7 +98,37 @@ The original lab guide specifies Ubuntu 20.04 LTS, which is past standard suppor
 
 ### 4. Test connectivity through the web server
 
-Connect to the database server through the jump host
+Restrict the key's permissions first:
+
+- Linux, macOS, or WSL: `chmod 400 ~/.ssh/key-lab02.pem`
+- Windows PowerShell:
+  ```powershell
+  icacls $env:USERPROFILE\.ssh\key-lab02.pem /inheritance:r /grant:r "$($env:USERNAME):(R)"
+  ```
+
+Then connect to the web server:
+
+```bash
+ssh -i ~/.ssh/key-lab02.pem azureuser@<web-vm-public-ip>
+```
+
+<img width="960" height="504" alt="Terminal showing an SSH session to the web server" src="https://github.com/user-attachments/assets/c0062769-8f2e-460d-823b-9bcce14d4e82" />
+
+*SSH session to `vm-web-01` (public IP redacted).*
+
+From inside `vm-web-01`:
+
+```bash
+ping -c 4 10.0.2.4
+```
+
+<img width="960" height="504" alt="Terminal showing four ping replies from the database VM" src="https://github.com/user-attachments/assets/df855627-c587-4de0-93bb-04506e19bbb8" />
+
+*Ping replies from `vm-db-01` (`10.0.2.4`).*
+
+✅ **Check:** four replies are received.
+
+### 5. Connect to the database server through the jump host
 
 `vm-db-01` has no public IP, so you reach it by hopping through `vm-web-01`. Your private key stays on your computer and is never copied to the web server.
 
@@ -117,60 +147,89 @@ Connect to the database server through the jump host
        ProxyJump vm-web-01
    ```
 
-2. Connect to the database server:
+2. Connect to the database server from your own computer:
 
    ```bash
    ssh vm-db-01
    ```
 
    Type `yes` at each host fingerprint prompt.
+3. Confirm where you are:
 
-```bash
-ssh -i ~/.ssh/key-lab02.pem azureuser@[public-ip-of-web]
-```
-<img width="960" height="504" alt="Lab02_Linux_ssh_web" src="https://github.com/user-attachments/assets/c0062769-8f2e-460d-823b-9bcce14d4e82" />
+   ```bash
+   hostname
+   hostname -I
+   ```
 
-From inside `vm-web-01`:
-```bash
-ping -c 4 10.0.2.4
-```
-<img width="960" height="504" alt="Lab02_ping_db-snet" src="https://github.com/user-attachments/assets/df855627-c587-4de0-93bb-04506e19bbb8" />
+✅ **Check:** the output shows `vm-db-01` and `10.0.2.4`, and you connected without a public IP on the database VM.
 
+![Terminal showing an SSH session to vm-db-01 through the web server jump host](images/05-jump-host-ssh.png)
 
-✅ **Check:** four replies are received.
+*SSH session to `vm-db-01` through `vm-web-01` (public IP redacted).*
 
-### 5. Restrict access to the database tier
+Type `exit` to return to your own computer.
+
+### 6. Restrict access to the database tier
 
 Open `vm-db-01` > **Networking**, select its NSG, and add these **inbound** rules:
-
-<img width="887" height="408" alt="Lab02_Updated_vm-db_vm-deny" src="https://github.com/user-attachments/assets/1aa48617-e0bd-4f7a-a759-9fa9af8712ba" />
 
 | Priority | Name | Source | Destination port | Protocol | Action |
 |---|---|---|---|---|---|
 | 100 | `Allow-Web-Subnet` | `10.0.1.0/24` | `*` | Any | Allow |
 | 4000 | `Deny-Other-VNet` | Service tag `VirtualNetwork` | `*` | Any | Deny |
 
+<img width="887" height="408" alt="Inbound security rules on the database VM's network security group showing Allow-Web-Subnet and Deny-Other-VNet" src="https://github.com/user-attachments/assets/1aa48617-e0bd-4f7a-a759-9fa9af8712ba" />
 
-
+*Inbound rules on the database VM's NSG.*
 
 **Why both rules?** NSGs include a default rule, `AllowVnetInBound` (priority 65000), that permits traffic from anywhere in the virtual network. An allow rule alone does not limit access to the web subnet. The deny rule overrides that default.
 
 Allowing all ports keeps the lab simple. In production, allow only what is needed, such as TCP 3306 or 5432 from the web tier and SSH from a management source.
 
-## Validation
-**Allowed:** traffic from the web subnet (`10.0.1.4`)
-![IP flow verify showing web subnet access allowed](network-watcher-allow.png)
+### 7. Verify the NSG rules with IP flow verify
 
-**Denied:** traffic from outside the web subnet (`10.0.0.4`)
-![IP flow verify showing access denied by Deny-Other-VNet](network-watcher-deny.png)
+IP flow verify tells you whether the effective NSG rules would allow or deny a specific connection, and it names the rule that made the decision. It tests TCP and UDP only, so use TCP port 22 instead of ping.
+
+1. In the Azure portal, search for **Network Watcher**.
+2. Select **Network diagnostic tools** > **IP flow verify**.
+3. Choose your subscription, the resource group `rg-lab02-KimM`, the VM `vm-db-01`, and its network interface.
+4. Enter these settings:
+
+   | Setting | Value |
+   |---|---|
+   | Protocol | TCP |
+   | Direction | Inbound |
+   | Local IP address | `10.0.2.4` |
+   | Local port | `22` |
+   | Remote port | `50000` |
+
+5. For **Remote IP address**, run each test below and select **Check** each time.
+
+| Test | Remote IP address | Expected result | Rule named in result |
+|---|---|---|---|
+| From the web server | `10.0.1.4` (confirm on the web VM's **Networking** page) | Access allowed | `Allow-Web-Subnet` |
+| From elsewhere in the virtual network | `10.0.0.4` | Access denied | `Deny-Other-VNet` |
+
+✅ **Check:** the first test is allowed and the second is denied, each by the rule shown above.
+
+![IP flow verify showing access allowed from the web subnet by Allow-Web-Subnet](images/07-ipflow-allowed.png)
+
+*Traffic from `10.0.1.4` (web subnet) is allowed.*
+
+![IP flow verify showing access denied from outside the web subnet by Deny-Other-VNet](images/07-ipflow-denied.png)
+
+*Traffic from `10.0.0.4` (outside the web subnet) is denied by `Deny-Other-VNet`.*
+
+## Validation
 
 | Test | Expected result |
 |---|---|
 | SSH to the web server's public IP | Connects |
 | Ping `10.0.2.4` from the web server | Replies received |
+| `ssh vm-db-01` from your computer (through the jump host) | Connects |
 | Check `vm-db-01` for a public IP | None |
-| Network Watcher **IP flow verify**: inbound to `vm-db-01` from `10.0.1.4` | Allowed |
-| Same test from `10.0.0.4` (outside the web subnet) | Denied |
+| IP flow verify, TCP 22 inbound from `10.0.1.4` | Allowed by `Allow-Web-Subnet` |
+| IP flow verify, TCP 22 inbound from `10.0.0.4` | Denied by `Deny-Other-VNet` |
 
 
 ## Troubleshooting
@@ -190,8 +249,6 @@ Allowing all ports keeps the lab simple. In production, allow only what is neede
 - Separate subnets alone do not isolate tiers. NSG rules enforce the boundary.
 
 ## What I Learned
-
-## What I learned
 
 - **The default `AllowVnetInBound` rule surprised me.** Azure assumes that VMs in the same virtual network can talk to each other freely. Without an explicit deny rule, any VM in the virtual network could reach the database tier, so there was no protection against unauthorized access. Adding `Deny-Other-VNet` restricted the database VM to traffic from the web subnet only.
 - **IP flow verify confirms that the NSG rules work as intended.** It shows whether a specific connection is allowed or denied and which rule made the decision. Ping and SSH only test whether a connection works.
