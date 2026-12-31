@@ -150,10 +150,11 @@ ping -c 4 10.0.2.4
    ```
 
    Type `yes` at each host fingerprint prompt.
+<img width="960" height="504" alt="Lab02_Linux_ssh_web" src="https://github.com/user-attachments/assets/ec6f9a71-907d-4c9a-8dcc-ac6c53543407" />
 
-![Terminal showing an SSH session to vm-db-01 through the web server jump host](images/05-jump-host-ssh.png)
+<img width="960" height="504" alt="Lab02_ping_db-snet" src="https://github.com/user-attachments/assets/c193f3ef-9c9e-4f66-9cd1-e44c38a55009" />
 
-*SSH session to `vm-db-01` through `vm-web-01` (public IP redacted).*
+SSH session to `vm-db-01` through `vm-web-01` (public IP redacted).*
 
 Type `exit` to return to your own computer.
 
@@ -200,9 +201,7 @@ IP flow verify tells you whether the effective NSG rules would allow or deny a s
 
 ✅ **Check:** the first test is allowed and the second is denied, each by the rule shown above.
 
-![IP flow verify showing access allowed from the web subnet by Allow-Web-Subnet](images/07-ipflow-allowed.png)
-
-
+<img width="3325" height="640" alt="network-watcher-allow (2)" src="https://github.com/user-attachments/assets/dc7b9d28-1d8a-4c9b-b299-19ec81fc3f33" />
 *Traffic from `10.0.1.4` (web subnet) is allowed.*
 
 ![IP flow verify showing access denied from outside the web subnet by Deny-Other-VNet](images/07-ipflow-denied.png)
